@@ -6,8 +6,9 @@
 const UPSTREAM = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
 const DEFAULT_MODEL = 'glm-4-flash';
 
+// 跨域来源（ACAO）由 FC HTTP 触发器网关统一注入，函数内不要再返回 ACAO，
+// 否则会与网关注入的具体站点 origin 叠加成两个值，浏览器判定 CORS 失败。
 const CORS_HEADERS = {
-  'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type'
 };
