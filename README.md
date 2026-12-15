@@ -15,7 +15,7 @@
 
 - 演示页面：https://liaoyaun.github.io/donghai-mentor-agent/
 - 打开链接即可使用，免登录、无需测试账号。
-- 默认状态下页面在浏览器内依据内置知识库做关键词匹配并按既定口吻答复；按 `worker/README.md` 完成代理部署并在 `js/config.js` 填入地址后，未收录问题会经代理调用免费 Flash 模型，模型不可用时回退本地兜底。
+- 默认状态下页面在浏览器内依据内置知识库做关键词匹配并按既定口吻答复；按 `fc/README.md` 完成代理部署并在 `js/config.js` 填入函数地址后，未收录问题会经代理调用免费 Flash 模型，模型不可用时回退本地兜底。
 
 ## 仓库内容
 
@@ -25,9 +25,9 @@
 ├── js/config.js            # 代理后端地址配置（留空为纯本地模式）
 ├── js/knowledge.js          # 知识库条目、兜底分类与推荐问题
 ├── js/app.js               # 对话渲染、知识库检索、模型增强与兜底逻辑
-├── worker/worker.js         # Cloudflare Worker 代理：保管密钥并转发模型请求
-├── worker/wrangler.toml     # Worker 配置示例（密钥走 Secret，不写在此处）
-├── worker/README.md         # 代理部署与本人实名操作步骤
+├── worker/                  # Cloudflare Worker 代理版本（当前网络不通，备选）
+├── fc/index.js              # 阿里云函数计算 FC 代理：保管密钥并转发模型请求（国内链路）
+├── fc/README.md             # FC 部署与本人实名操作步骤
 ├── knowledge-base.json      # 知识库条目：问题、关键词与标准答复（与 js/knowledge.js 一致）
 ├── prompts/system-prompt.md # 智能体系统提示词与回答边界编排
 ├── fallback-rules.md        # 超范围与不确定问题的兜底规则
@@ -39,7 +39,7 @@
 1. 知识库：维护 `knowledge-base.json` 与 `js/knowledge.js` 中的条目，按分类保证问题、关键词与标准答复一致。
 2. 提示词：`prompts/system-prompt.md` 编排角色、口吻与回答边界；前端调用模型时会把知识库条目作为上下文一并带上。
 3. 兜底：按 `fallback-rules.md` 配置隐私、违规与知识缺口三类话术，模型不可用时统一回退到本地兜底。
-4. 代理部署：按 `worker/README.md` 完成智谱实名取 Key、部署 Cloudflare Worker 并回填 `js/config.js` 地址；未配置时代理相关分支自动跳过。
+4. 代理部署：按 `fc/README.md` 完成智谱取 Key、开通阿里云函数计算并回填 `js/config.js` 地址；未配置时代理相关分支自动跳过。
 5. 校对：用一批常见问题对话核对知识库命中是否准确、兜底是否生效，再开放对话入口。
 
 ## 说明

@@ -3,7 +3,7 @@
 // 部署后仅把 Worker 对外地址填进前端 js/config.js，不要在前端写任何密钥。
 
 const UPSTREAM = "https://open.bigmodel.cn/api/paas/v4/chat/completions";
-const DEFAULT_MODEL = "glm-4.7-flash";
+const DEFAULT_MODEL = "glm-4-flash";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",

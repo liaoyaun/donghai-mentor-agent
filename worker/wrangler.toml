@@ -7,9 +7,9 @@ name = "donghai-mentor-agent-proxy"
 main = "worker.js"
 compatibility_date = "2026-12-15"
 
-# 可调模型名；智谱免费 Flash 系列默认 glm-4.7-flash
+# 可调模型名；智谱免费 Flash 系列默认 glm-4-flash
 [vars]
-MODEL = "glm-4.7-flash"
+MODEL = "glm-4-flash"
 
 # 注意：ZHIPU_API_KEY 是密钥，不要写进本文件、不要提交到 Git。
 # 命令行设置：wrangler secret put ZHIPU_API_KEY
