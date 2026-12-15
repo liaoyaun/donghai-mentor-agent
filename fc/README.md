@@ -21,8 +21,8 @@
 
 1. 函数计算控制台 → 创建函数 → 使用内置运行时创建；
 2. 运行时选 **Node.js 18 及以上**，函数类型选 **Web 函数**；
-3. 入口 Handler 填 `index.handler`；
-4. 把本目录 `index.js` 的全部内容粘贴到函数代码编辑器，保存部署；
+3. 运行时为内置 Node.js 20，入口 `index.handler`；代码为 ES Module（`export const handler`），文件名保持 `index.mjs`；
+4. 把本目录 `index.mjs` 的全部内容粘贴到函数代码编辑器，保存并部署代码；
 5. 函数配置里把执行超时时间设为 **20 秒**。
 
 ### 3. 配置环境变量（密钥）
@@ -37,8 +37,8 @@
 ### 4. 创建 HTTP 触发器并取地址
 
 1. 为函数添加 **HTTP 触发器**，认证方式选「无需认证」（演示环境）；
-2. 复制触发器公网地址，格式形如：
-   `https://<函数名>-<服务名>-<随机串>.<地域>.fcapp.run`
+2. 复制触发器公网地址。本次已部署实例（华东1-杭州，触发器 `http-trigger`，模型 `glm-4-flash`）：
+   `https://mentor-nt-proxy-awravsygcb.cn-hangzhou.fcapp.run`
 3. 浏览器直接访问该地址（GET），返回 `{"ok":true,"service":"donghai-mentor-agent proxy (FC)"}` 即部署成功。
 
 ### 5. 回填前端并联调
@@ -47,7 +47,7 @@
 
 ```js
 window.APP_CONFIG = {
-  LLM_ENDPOINT: "https://<函数名>-<服务名>-<随机串>.<地域>.fcapp.run"
+  LLM_ENDPOINT: "https://mentor-nt-proxy-awravsygcb.cn-hangzhou.fcapp.run"
 };
 ```
 
@@ -57,7 +57,7 @@ window.APP_CONFIG = {
 
 - FC 分配的默认 `*.fcapp.run` 域名仅用于测试，官方不承诺长期稳定；正式对外服务需绑定已备案的自定义域名。比赛演示周期短、访问量小，默认域名配合前端本地兜底可满足演示。
 - 触发器选「无需认证」后，持有 URL 的人都能调用函数；比赛结束后可下线该函数，避免被他人消耗额度。
-- `ZHIPU_API_KEY` 是密钥：不写进 `index.js`、不提交 Git、不出现在前端代码里。
+- `ZHIPU_API_KEY` 是密钥：不写进 `index.mjs`、不提交 Git、不出现在前端代码里。
 - 前端知识库命中、隐私与违规问题都不会把内容发送给云端模型。
 - 模型答复以知识库为上下文约束；涉及时间、地点、费用、联系方式的信息，答复中仍提示以学校官方通知为准。
 - 演示前在现场网络环境实测一次对话；函数或网络不可用时，页面自动回退本地兜底，不会白屏。

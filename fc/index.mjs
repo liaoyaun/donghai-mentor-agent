@@ -1,5 +1,5 @@
 'use strict';
-// 东海学长 · 大模型代理后端（阿里云函数计算 FC，Node.js 18+）
+// 东海学长 · 大模型代理后端（阿里云函数计算 FC，Node.js 18/20 内置运行时，ES Module）
 // 作用：保管智谱 API Key，向前端转发对话请求；Key 只存在函数环境变量里，不进入前端仓库与页面。
 // 运行方式：HTTP 触发器 Web 函数；入口 index.handler。
 
@@ -20,31 +20,39 @@ function json(statusCode, obj) {
   };
 }
 
-exports.handler = async (event, context, callback) => {
+function readMethod(req) {
+  return (req.requestContext && req.requestContext.http && req.requestContext.http.method)
+    || req.httpMethod || req.method || 'GET';
+}
+
+export const handler = async (event, context) => {
   let req;
   try {
-    req = typeof event === 'string' ? JSON.parse(event) : event;
+    const raw = Buffer.isBuffer(event)
+      ? event.toString('utf-8')
+      : (typeof event === 'string' ? event : JSON.stringify(event));
+    req = JSON.parse(raw);
   } catch (e) {
-    return callback(null, json(400, { error: 'bad event' }));
+    return json(400, { error: 'bad event' });
   }
 
-  const method = req.httpMethod || req.method || 'GET';
+  const method = readMethod(req);
 
   // 跨域预检
   if (method === 'OPTIONS') {
-    return callback(null, { statusCode: 204, headers: CORS_HEADERS, body: '' });
+    return { statusCode: 204, headers: CORS_HEADERS, body: '' };
   }
 
   if (method === 'GET') {
-    return callback(null, json(200, { ok: true, service: 'donghai-mentor-agent proxy (FC)' }));
+    return json(200, { ok: true, service: 'donghai-mentor-agent proxy (FC)' });
   }
   if (method !== 'POST') {
-    return callback(null, json(405, { error: 'method not allowed' }));
+    return json(405, { error: 'method not allowed' });
   }
 
   const key = process.env.ZHIPU_API_KEY;
   if (!key) {
-    return callback(null, json(500, { error: 'missing ZHIPU_API_KEY' }));
+    return json(500, { error: 'missing ZHIPU_API_KEY' });
   }
 
   let raw = req.body || '';
@@ -56,12 +64,12 @@ exports.handler = async (event, context, callback) => {
   try {
     payload = JSON.parse(raw);
   } catch (e) {
-    return callback(null, json(400, { error: 'bad request body' }));
+    return json(400, { error: 'bad request body' });
   }
 
   const messages = Array.isArray(payload.messages) ? payload.messages : [];
   if (messages.length === 0) {
-    return callback(null, json(400, { error: 'messages required' }));
+    return json(400, { error: 'messages required' });
   }
 
   try {
@@ -69,7 +77,7 @@ exports.handler = async (event, context, callback) => {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`
+        Authorization: 'Bearer ' + key
       },
       body: JSON.stringify({
         model: process.env.MODEL || DEFAULT_MODEL,
@@ -85,7 +93,7 @@ exports.handler = async (event, context, callback) => {
     try { data = JSON.parse(text); } catch (e) { data = { raw: text }; }
 
     if (!upstream.ok) {
-      return callback(null, json(502, { error: 'upstream error', status: upstream.status, detail: data }));
+      return json(502, { error: 'upstream error', status: upstream.status, detail: data });
     }
 
     const content =
@@ -93,8 +101,8 @@ exports.handler = async (event, context, callback) => {
         ? data.choices[0].message.content
         : '';
 
-    return callback(null, json(200, { ok: true, content: content }));
+    return json(200, { ok: true, content: content });
   } catch (err) {
-    return callback(null, json(502, { error: 'proxy failed', detail: String((err && err.message) || err) }));
+    return json(502, { error: 'proxy failed', detail: String((err && err.message) || err) });
   }
 };

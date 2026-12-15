@@ -26,7 +26,7 @@
 ├── js/knowledge.js          # 知识库条目、兜底分类与推荐问题
 ├── js/app.js               # 对话渲染、知识库检索、模型增强与兜底逻辑
 ├── worker/                  # Cloudflare Worker 代理版本（当前网络不通，备选）
-├── fc/index.js              # 阿里云函数计算 FC 代理：保管密钥并转发模型请求（国内链路）
+├── fc/index.mjs            # 阿里云函数计算 FC 代理：保管密钥并转发模型请求（国内链路）
 ├── fc/README.md             # FC 部署与本人实名操作步骤
 ├── knowledge-base.json      # 知识库条目：问题、关键词与标准答复（与 js/knowledge.js 一致）
 ├── prompts/system-prompt.md # 智能体系统提示词与回答边界编排
