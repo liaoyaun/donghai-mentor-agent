@@ -85,6 +85,7 @@ body {
   margin-bottom: 6px;
 }
 .msg.user .tag { display: none; }
+.tag.ai { color: var(--ok); border-color: rgba(34, 139, 94, .35); }
 
 .suggestions {
   display: flex;
