@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>东海学长 · 校园学业与办事问答智能体</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">东海学长</span>
+        <h1>校园学业与办事问答智能体</h1>
+        <p class="subtitle">围绕报到入学、选课教务、校规校纪、校园生活与常见办事答疑</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="chat-panel">
+      <div id="messages" class="messages"></div>
+
+      <div id="suggestions" class="suggestions"></div>
+
+      <form id="chat-form" class="chat-input">
+        <input id="chat-text" type="text" placeholder="输入你想咨询的问题，例如：选课怎么选？" autocomplete="off" />
+        <button type="submit" class="btn-primary">发送</button>
+      </form>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <p>作者：张瀚卿（信安12601）　指导教师：阿迪力·吐尔孙尼牙则　信息工程学院</p>
+      <p>本项目知识库、提示词与兜底规则托管于作者本人 GitHub 账号：<a id="repo-link" href="https://github.com/liaoyaun/donghai-mentor-agent" target="_blank" rel="noopener">github.com/liaoyaun/donghai-mentor-agent</a></p>
+    </div>
+  </footer>
+
+  <script src="js/knowledge.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
