@@ -166,7 +166,7 @@
     p.textContent = text;
     wrap.appendChild(p);
 
-    if (role === "bot") {
+    if (role === "bot" && tag !== "学长") {
       const box = document.createElement("div");
       box.className = "fb-box";
       const up = document.createElement("button");
