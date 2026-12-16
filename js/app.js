@@ -11,7 +11,7 @@
   let busy = false;
 
   function emptyStats() {
-    return { total: 0, kb: 0, ai: 0, fallback: 0, up: 0, down: 0, history: [] };
+    return { total: 0, kb: 0, ai: 0, fallback: 0, greeting: 0, up: 0, down: 0, history: [] };
   }
   function loadStats() {
     try {
@@ -20,7 +20,7 @@
         const o = JSON.parse(raw);
         if (o && typeof o === "object") {
           return {
-            total: o.total || 0, kb: o.kb || 0, ai: o.ai || 0, fallback: o.fallback || 0,
+            total: o.total || 0, kb: o.kb || 0, ai: o.ai || 0, fallback: o.fallback || 0, greeting: o.greeting || 0,
             up: o.up || 0, down: o.down || 0,
             history: Array.isArray(o.history) ? o.history : []
           };
@@ -69,6 +69,11 @@
   function answerQuery(raw) {
     const q = normalize(raw);
     if (!q) return null;
+
+    // 打招呼、道谢等短句先走问候回复；带具体问题的长句仍进入知识库检索
+    if (q.length <= 8 && GREETING.keywords.some(function (k) { return q.includes(normalize(k)); })) {
+      return { type: "greeting" };
+    }
 
     let best = null;
     let bestScore = 0;
@@ -152,7 +157,7 @@
     const rate = fbCount > 0 ? Math.round((stats.up / fbCount) * 100) + "%" : "--";
     statsBar.innerHTML =
       "本机累计咨询 " + total + " 条 · 知识库命中 " + stats.kb +
-      " · 智能体参考 " + stats.ai + " · 兜底答复 " + stats.fallback +
+      " · 问候 " + stats.greeting + " · 智能体参考 " + stats.ai + " · 兜底答复 " + stats.fallback +
       " · 好评率 " + rate;
   }
 
@@ -168,6 +173,16 @@
   stats.kb++; stats.total++;
       addMessage("bot", result.entry.answer, result.entry.category);
       pushHistory("assistant", result.entry.answer, result.entry.category);
+      saveStats(); renderStats();
+      return;
+    }
+
+    if (result.type === "greeting") {
+      await delay(300);
+      thinking.remove();
+      stats.greeting++; stats.total++;
+      addMessage("bot", GREETING.reply, "学长");
+      pushHistory("assistant", GREETING.reply, "学长");
       saveStats(); renderStats();
       return;
     }
