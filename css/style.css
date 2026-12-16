@@ -119,6 +119,20 @@ body {
   cursor: pointer;
 }
 
+.agent-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 4px;
+  padding: 12px 14px;
+  background: var(--light);
+  border: 1px dashed rgba(56, 109, 180, .35);
+  border-radius: 12px;
+}
+.agent-entry-text { flex: 1; min-width: 220px; font-size: 13px; color: var(--sub); }
+.agent-entry .btn-primary { padding: 9px 18px; font-size: 14px; text-decoration: none; }
+
 .suggestions {
   display: flex;
   flex-wrap: wrap;

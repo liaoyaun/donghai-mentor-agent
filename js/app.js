@@ -1,4 +1,4 @@
-// 东海学长 · 前端对话逻辑（本地知识库优先，未命中再经代理调用云端模型，失败回退兜底）
+// 东海学长 · 前端对话逻辑（本地知识库优先，未命中回退兜底；在线智能体见页面入口链接）
 (function () {
   const messagesEl = document.getElementById("messages");
   const formEl = document.getElementById("chat-form");
@@ -93,52 +93,8 @@
   if (stats.history.length > 60) stats.history = stats.history.slice(-60);
   }
 
-  // 送模型的最近上下文：从本地记录里取最近的 user/assistant 对
-  function recentContext() {
-    return stats.history
-      .filter(function (h) { return h.role === "user" || h.role === "assistant"; })
-      .slice(-HISTORY_LIMIT)
-      .map(function (h) { return { role: h.role, content: h.content }; });
-  }
-
-  function buildSystemPrompt() {
-    const kb = KB_ENTRIES.map(function (e, i) {
-      return (i + 1) + ". [" + e.category + "] " + e.question + "：" + e.answer;
-    }).join("\n");
-    return "你是「东海学长」，上海东海职业技术学院在校同学的校园学业与办事问答助手，语气亲切、简洁。" +
-      "只能依据下面给出的知识库条目回答；知识库没有提到的时间、地点、费用、联系方式或具体规定，不要编造，直接说明暂未收录并建议联系辅导员或对应部门确认。" +
-      "不回答代写、代考、作弊、违规操作等不符合校规的请求，不评价具体教师、同学或部门。" +
-      "涉及可能变动的信息，提醒以学校官方通知为准。\n\n【知识库条目】\n" + kb;
-  }
-
   function delay(ms) {
     return new Promise(function (resolve) { setTimeout(resolve, ms); });
-  }
-
-  async function callLlm(userText) {
-    const endpoint = (window.APP_CONFIG && window.APP_CONFIG.LLM_ENDPOINT) || "";
-    if (!endpoint) throw new Error("endpoint not configured");
-
-    const messages = [{ role: "system", content: buildSystemPrompt() }]
-      .concat(recentContext(), [{ role: "user", content: userText }]);
-
-    const controller = new AbortController();
-    const timer = setTimeout(function () { controller.abort(); }, 12000);
-    try {
-      const resp = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: messages }),
-        signal: controller.signal
-      });
-      if (!resp.ok) throw new Error("http " + resp.status);
-      const data = await resp.json();
-      const content = (data && data.content) ? String(data.content).trim() : "";
-      if (!content) throw new Error("empty content");
-      return content;
-    } finally {
-      clearTimeout(timer);
-    }
   }
 
   function renderFeedback(wrap, state) {
@@ -227,30 +183,12 @@
       return;
     }
 
-    // 知识缺口：配置了代理则尝试云端模型，超时或报错一律回退本地兜底
-    const endpoint = (window.APP_CONFIG && window.APP_CONFIG.LLM_ENDPOINT) || "";
-    if (!endpoint) {
-      await delay(300);
-      thinking.remove();
-  stats.fallback++; stats.total++;
-      addMessage("bot", FALLBACK.gap.reply, "兜底答复");
-      pushHistory("assistant", FALLBACK.gap.reply, "兜底答复");
-      saveStats(); renderStats();
-      return;
-    }
-
-    try {
-      const content = await callLlm(raw);
-      thinking.remove();
-  stats.ai++; stats.total++;
-      addMessage("bot", content, "智能体参考");
-      pushHistory("assistant", content, "智能体参考");
-    } catch (err) {
-      thinking.remove();
-  stats.fallback++; stats.total++;
-      addMessage("bot", FALLBACK.gap.reply, "兜底答复");
-      pushHistory("assistant", FALLBACK.gap.reply, "兜底答复");
-    }
+    // 知识缺口：本地知识库未收录，回退兜底答复；完整智能体对话见页面在线入口
+    await delay(300);
+    thinking.remove();
+    stats.fallback++; stats.total++;
+    addMessage("bot", FALLBACK.gap.reply, "兜底答复");
+    pushHistory("assistant", FALLBACK.gap.reply, "兜底答复");
     saveStats(); renderStats();
   }
 
@@ -284,6 +222,12 @@
     renderFeedback(wrap, item.feedback);
     renderStats();
   });
+
+  // 在线智能体入口链接（扣子/TRAE 编程轻量版公开 Web SDK 页面）
+  const agentLink = document.getElementById("agent-link");
+  if (agentLink && window.APP_CONFIG && window.APP_CONFIG.AGENT_PUBLIC_URL) {
+    agentLink.href = window.APP_CONFIG.AGENT_PUBLIC_URL;
+  }
 
   // 开场问候
   const greeting = "你好，我是东海学长。报到入学、选课教务、校规校纪、校园生活和常见办事类问题都可以问我；知识库暂未收录的问题，我会建议你联系辅导员或对应部门确认。";
